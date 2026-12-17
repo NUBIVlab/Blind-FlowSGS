@@ -14,6 +14,8 @@ _The 9th Annual Workshop for Machine Learning & the Physical Sciences (ML4PS), 2
 Official code for [_Probabilistic Inversion of Strong Gravitational Lenses with Flow Matching Priors_](https://nubivlab.github.io/Blind-FlowSGS/).
 This repository is built upon [FlowSGS](https://nubivlab.github.io/FlowSGS/).
 
+![Blind-FlowSGS](figures/figure_teaser.png)
+
 
 ### Environment setup
 
