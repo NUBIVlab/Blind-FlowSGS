@@ -1,0 +1,9 @@
+name: flowdps
+_target_: samplers.flowdps.FlowDPS
+
+interpolant_config:
+  num_steps: 100
+  schedule: linear
+
+num_iters: 3
+step_size: 0.1

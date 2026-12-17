@@ -1,0 +1,22 @@
+defaults:
+  - _self_
+  - hydra: default
+  - sampler: diffusion
+  - inverse_problem: image-sie_normalized
+  - model: vp_ncsnpp_64
+  # Flow map used by `sampler.accelerate` while rho anneals; selected from the `model` group, e.g. `model@acc_model=linear-mfm_ncsnpp_64`, and overridable as `acc_model.loss_config.*`.
+  - model@acc_model: null
+
+name: posterior_sampling
+model_save_path: saved_models/
+pretrained_epochs: 500
+# Checkpoint of `acc_model`; null falls back to `pretrained_epochs`.
+acc_pretrained_epochs: 500
+
+precompute_embed: true
+wandb: false
+num_samples: 4
+num_samples_save: 4
+verbose: true
+inspect_trajectory: false
+result_path: results/

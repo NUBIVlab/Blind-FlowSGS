@@ -1,0 +1,37 @@
+name: gibbs_ddrm
+_target_: samplers.gibbs_ddrm.GibbsDDRM
+
+param_dim: 12
+solver: heun # [heun, euler]
+batch_size: 256 # chains run this many at a time (memory only)
+
+diffusion_scheduler_config:
+  num_steps: 200
+  sigma_max: 100.0
+  sigma_min: 0.01
+  schedule: 'vp'
+  timestep: 'vp'
+  scaling: 'vp'
+
+# PiGDM likelihood of the source step: N(y; A x0hat, tau^2 I + r_t^2 A A^T).
+guidance_config:
+  tau: 0.1
+  zeta: 1.0
+  rt_C: 1.0 # r_t^2 = sigma^2 (rt_C^2 t^4 + 1)
+
+# ULA on the lens parameters (whitened space), run while sigma(t) is inside sigma_window.
+lgvd_config:
+  sigma_window: [0.02, 5.0]
+  num_steps: 100
+  lr: 5e-4
+  lr_min_ratio: 1.0
+  clip: 1e2
+
+# Lens samples per joint sample: each joint (source, lens) draw seeds per_source - 1 short ULA
+# chains on p(lens | source, y) with the source fixed (samplers.lens_conditional), so a run
+# returns num_samples sources and num_samples * per_source lens samples. 1 disables.
+lens_conditional:
+  per_source: 8
+  num_steps: 200
+  lr: 5e-4
+  clip: 1e2

@@ -1,0 +1,10 @@
+name: flow
+_target_: samplers.flow.FlowSampler
+
+interpolant_config:
+  num_steps: 16
+  schedule: linear
+  diffusion_coeff: kl
+  eta: 3e-3
+
+sde: false

@@ -1,0 +1,20 @@
+defaults:
+  - _self_
+  - hydra: default
+  - inverse_problem: image-sie_normalized
+  - model: vp_ncsnpp_64
+
+
+
+n_epochs: 500
+pretrained_epochs: 0
+# Checkpoint of the warm-start source (`model.optim_config.init`) and of the distillation
+# teacher; null takes the newest checkpoint.
+init_epochs: 500
+save_interval: 20
+valid_interval: 50
+num_workers: 8
+pin_memory: true
+model_save_path: saved_models/
+
+

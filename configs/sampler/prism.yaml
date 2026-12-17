@@ -1,0 +1,48 @@
+name: prism
+_target_: samplers.prism.PRISM
+
+param_dim: 12
+
+# Lens-parameter update: direct (Langevin on p(phi | x, y) with the prior score, 3 steps per
+# iteration) | split (split-Gibbs likelihood + proximal prior step, rho from annealing.param).
+param_step: direct
+# Update the lens only while rho_image is in [lo, hi] (GibbsDDRM's sigma_window); null: always.
+param_rho_window: null
+
+annealing_scheduler_config:
+  num_steps: 150
+  img:
+    rho_max: 30
+    rho_min: 0.05
+    alpha: 0.93
+  param: # split only
+    rho: 0.1
+
+diffusion_scheduler_config:
+  num_steps: 64
+  sigma_min: 1e-2
+  sigma_final: 0
+  schedule: 'linear'
+  timestep: 'poly-7'
+
+lgvd_config:
+  tau: 0.1
+  img:
+    lgvd: false
+    num_steps: 100
+    lr: 2e-4
+    lr_min_ratio: 1.0
+  param:
+    num_steps: 100
+    lr: 5e-4
+    lr_min_ratio: 1.0
+    clip: 1e2
+
+# Lens samples per joint sample: each joint (source, lens) draw seeds per_source - 1 short ULA
+# chains on p(lens | source, y) with the source fixed (samplers.lens_conditional), so a run
+# returns num_samples sources and num_samples * per_source lens samples. 1 disables.
+lens_conditional:
+  per_source: 8
+  num_steps: 200
+  lr: 5e-4
+  clip: 1e2

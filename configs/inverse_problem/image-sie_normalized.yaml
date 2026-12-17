@@ -1,0 +1,92 @@
+name: image-sie
+seed: 0
+
+operator:
+  _target_: forward_operators.image_sie.ImageSIE
+  name: image-sie
+  pixel_scale: 0.1
+  img_size: 64
+  unnorm_shift: 1.0
+  unnorm_scale: 0.5
+  norm_percentile: 99.0
+  norm: global_clipped_linear
+  norm_clip: 1.0
+  norm_gamma: 0.3333333333333333
+  sigma_noise: 0.1
+  zero_point: {'i': 24.57, 'g': 25.0, 'r': 25.0, 'z': 25.0, 'y': 25.0}
+  exp_time: 560.52
+  non_blind: false
+  lens_light: true
+  seed: ${inverse_problem.seed}
+
+dataset: &inverse_dataset
+  _target_: datasets.test_dataset.StrongLensingDataset
+  name: tng50-1
+  data_path: /path/to/TNG50-1/  # placeholder: your TNG50-1 data directory
+  pixel_scale: 0.1
+  img_size: 64
+  num_channels: 1
+  band: i
+  seed: ${inverse_problem.seed}
+  snapshot: 72
+  z: 0.5
+  source:
+    name: tng50-1
+    data_path: /path/to/TNG50-1/  # placeholder: your TNG50-1 data directory
+    snapshot: 72
+    params:
+      z: {'mean': 1.7, 'std': 0.5}
+      x0: {'mean': 0.0, 'std': 0.1}
+      y0: {'mean': 0.0, 'std': 0.1}
+      total_flux: {'log_mean': 1.9839, 'log_std': 1.1117, 'log_min': 0.0, 'log_max': 5.0}
+  lens: 
+    name: euclid-q1
+    data_path: /path/to/TNG50-1/  # placeholder: your TNG50-1 data directory
+    mode: random
+    params:
+      z: {'mean': 0.55, 'std': 0.2}
+      mass:
+        x0: {'mean': 0.0, 'std': 0.1}
+        y0: {'mean': 0.0, 'std': 0.1}
+        q: {'mean': 0.6446, 'std': 0.1706, 'min': 0.2, 'max': 1.0}
+        phi: {'min': 0.0, 'max': 6.2831853}
+        Rein: {'mean': 0.9702, 'std': 0.4303, 'min': 0.0, 'max': 3.5}
+      light:
+        x0: {'mean': 0.0, 'std': 0.09}
+        y0: {'mean': 0.0, 'std': 0.07}
+        q: {'mean': 0.7729, 'std': 0.1465, 'min': 0.3, 'max': 1.0}
+        phi: {'min': 0.0, 'max': 6.2831853}
+        n: {'min': 0.8, 'max': 5.0}
+        Re: {'mean': 0.8039, 'std': 0.4933, 'min': 0.0, 'max': 4.0}
+        Ie: {'log_mean': -0.3621, 'log_std': 1.8741, 'log_min': -6.1608, 'log_max': 7.3278}
+        # total_flux: {'log_mean': 3.0935, 'log_std': 1.0410, 'log_min': 1.0, 'log_max': 5.5}
+        total_flux: {'log_mean': 2.5, 'log_std': 1.0410, 'log_min': 1.0, 'log_max': 4.5}
+  num_train: 10000
+  num_test: 200
+  normalize: true
+  norm_percentile: 99.5
+  norm: global_clipped_linear
+  norm_clip: 1.0
+  norm_gamma: 0.3333333333333333
+  idx_list: null
+  cmap: 'viridis'
+
+train_dataset:
+  <<: *inverse_dataset
+  _target_: datasets.train_dataset.TNGGalaxyDataset
+
+
+data_generator:
+  _target_: data_generators.image_sie.ImageSIEDataGenerator
+  operator: ${inverse_problem.operator}
+  dataset: ${inverse_problem.dataset}
+  n_vis: 20
+  seed: ${inverse_problem.seed}
+
+evaluator:
+  _target_: evaluators.image_sie.ImageSIEEvaluator
+  data_range: 1.0
+  # Blind runs only: keep this fraction of the samples, ranked by how well their simulated
+  # observation reproduces the measurement, before averaging. 1.0 evaluates every sample.
+  select_frac: 1.0
+  select_metric: ssim  # ssim | psnr | residual

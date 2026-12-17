@@ -1,0 +1,8 @@
+name: flowchef
+_target_: samplers.flowchef.FlowChef
+
+interpolant_config:
+  num_steps: 100
+  schedule: linear
+
+step_size: 0.5

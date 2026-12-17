@@ -1,0 +1,8 @@
+name: pnp-flow
+_target_: samplers.pnp_flow.PnPFlow
+
+interpolant_config:
+  num_steps: 100
+  schedule: linear
+
+alpha: 0.1

@@ -1,0 +1,11 @@
+numpy
+scikit-image
+matplotlib
+hydra-core
+torch
+torchvision
+astropy
+caustics
+requests
+tqdm
+wandb

@@ -1,0 +1,16 @@
+defaults:
+  - _self_
+  - hydra: default
+  - inverse_problem: image-sie_normalized
+  - model: linear_ncsnpp_64
+
+name: velocity_loss
+model_save_path: saved_models/
+pretrained_epochs: 500
+
+velocity_loss:
+  schedule: linear   # interpolant the model was trained under
+  num_bulk: 128      # uniform t points over [eps, 0.9]
+  num_tail: 128      # log-spaced in (1 - t) over the last decade-and-a-bit, where w_kl blows up
+  n_noise: 4         # noise draws per held-out image
+  seed: 0

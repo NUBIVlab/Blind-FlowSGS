@@ -1,0 +1,37 @@
+name: linear-mfm_ncsnpp_64
+type: flow
+
+model_config:
+  _target_: models.mfm_ncsnpp.MFMNCSNpp
+  architecture: mfm-ncsnpp
+  schedule: linear
+  zero_init: true      # warm-start from linear_ncsnpp_64; set false to train from scratch
+  img_resolution: 64
+  in_channels: 1
+  out_channels: 1
+  model_channels: 64
+  num_res_blocks: 1
+  channel_mult: [1, 1, 1, 2]
+  attn_resolutions: []
+  dropout: 0.0
+
+loss_config:
+  _target_: models.loss.MFMLoss
+  schedule: linear
+  objective: eulerian 
+  distillation: true
+  p_diag: 1.0          # adaptive loss weighting; 0 = plain L2.
+  p_cons: 1.0          # (1.0, 1.0) transfers to our mean reduction; (0.5, 1.0) does NOT --
+  c: 0.01              # with mixed p the reduction inverts the balance.
+
+optim_config:
+  init: flow           # warm start from: flow (velocity counterpart) | null (from scratch)
+  optimizer: adam
+  lr: 1e-4
+  batch_size: 64       # global (split across GPUs)
+  weight_decay: 0.0
+  warmup_steps: 2000   # linear warmup over the first 2000 steps of MFM training
+  clip: 1.0
+  ema_decay: 0.9999
+  ema_halflife_nimg: 20480
+  ema_rampup_ratio: 0.05
